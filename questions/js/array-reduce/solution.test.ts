@@ -61,6 +61,15 @@ describe('Array.prototype.myReduce', () => {
     expect([, 1, 2].myReduce((prev, curr) => prev! + curr!)).toBe(3);
   });
 
+  test('visits inherited indexed properties', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const arr = [1, , 3];
+    Object.setPrototypeOf(arr, Object.create(Array.prototype, { 1: { value: 20 } }));
+    const expected = Array.prototype.reduce.call(arr, (a, b) => a + b, 0);
+    expect(expected).toBe(24);
+    expect(arr.myReduce((prev, curr) => prev + curr!, 0)).toBe(24);
+  });
+
   test('sparse array of only holes without initial value throws', () => {
     expect(() => new Array(3).myReduce((prev, curr) => prev + curr)).toThrow(TypeError);
   });

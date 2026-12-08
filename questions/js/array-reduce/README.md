@@ -15,7 +15,7 @@ return the final accumulated value, with an optional `initialValue`.
 
 - Decide the mode from `arguments.length >= 2` (initial value present or not), **not** from
   `initialValue === undefined`.
-- Loop with a plain `for` over `0..length`, skipping holes with `Object.hasOwn(this, i)`.
+- Loop with a plain `for` over `0..length`, skipping holes with `i in this`.
 - Keep an `accumulatorSet` flag. If there's no initial value, the first *present* element
   seeds the accumulator and the callback starts from the next element.
 - If the loop ends with the flag still false (an empty array, or only holes, with no initial
@@ -37,6 +37,9 @@ return the final accumulated value, with an optional `initialValue`.
 - **Empty array with no initial value must throw a `TypeError`**, not return `undefined`.
 - **Sparse arrays:** native methods skip holes. Seed from the first *present* element, not
   "index 0". `[, 1, 2].reduce((a, b) => a + b)` is `3`; my first attempt gave `NaN`.
+- **Hole check = `i in this`, not `Object.hasOwn`:** the spec uses HasProperty, which walks
+  the prototype chain, so inherited indexed properties are visited. `hasOwn` failed GFE's
+  "visits inherited indexed properties" test.
 - **Use a flag, not a marker value:** any value, `undefined` included, can be valid data.
 - **Two modes need two overloads:** a single `initialValue?: U` signature can't infer `U` for
   `[1, 2, 3].myReduce((a, b) => a + b)`.

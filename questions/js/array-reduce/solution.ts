@@ -24,7 +24,7 @@ Array.prototype.myReduce = function <T, U>(
 	let accumulator = initialValue as U;
 
 	for (let i = 0; i < this.length; i++) {
-		if (!Object.hasOwn(this, i)) continue;
+		if (!(i in this)) continue;
 
 		if (!accumulatorSet) {
 			accumulator = this[i] as unknown as U;
